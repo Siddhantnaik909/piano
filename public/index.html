@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f56b05">
+<title>WashGo - Doorstep Car & Bike Care</title>
+<link rel="stylesheet" href="/app.css">
+<link rel="stylesheet" href="/responsive.css">
+</head>
+<body>
+<header class="header">
+  <div class="container nav">
+    <a class="brand" href="/">
+      <span class="brand-car" aria-hidden="true">WG</span>
+      <span><b>WashGo<sup>*</sup></b><small>Doorstep Car Care</small></span>
+    </a>
+    <button class="hamb" id="hamb" aria-label="Open navigation" aria-controls="navLinks" aria-expanded="false">&#9776;</button>
+    <nav id="navLinks" aria-label="Primary navigation">
+      <a class="active" href="#home">Home</a>
+      <a href="#services">Services</a>
+      <a href="#how">How It Works</a>
+      <a href="#offers">Offers</a>
+      <a href="#membership">Membership</a>
+      <a href="#about">About Us</a>
+    </nav>
+    <div class="nav-right">
+      <a href="tel:+919876543210" class="phone">Call +91 98765 43210</a>
+      <a class="admin-link" href="/admin.html">Admin</a>
+      <button id="signinBtn" class="btn white">Sign In</button>
+      <div id="accountMenu" class="account-menu" hidden>
+        <button id="accountToggle" class="btn white" aria-haspopup="true" aria-expanded="false">Account</button>
+        <div id="accountPanel" class="account-panel" hidden>
+          <strong id="accountName"></strong>
+          <button data-account-action="bookings">My Bookings</button>
+          <button data-account-action="profile">Profile</button>
+          <button data-account-action="logout">Logout</button>
+        </div>
+      </div>
+      <button class="btn orange" data-scroll="#booking">Book Now</button>
+    </div>
+  </div>
+</header>
+
+<main id="home">
+<section class="hero">
+<div class="container hero-layout">
+  <div class="hero-content">
+    <span class="eyebrow">Professional doorstep car and bike care</span>
+    <h1>Premium vehicle care that comes to your home.</h1>
+    <p class="hero-lead">Book washes, interior cleaning, detailing and bike care in minutes. Transparent pricing, verified technicians and real-time tracking from start to finish.</p>
+    <div class="hero-metrics" aria-label="WashGo service highlights">
+      <div><b>4.9/5</b><span>Customer rating</span></div>
+      <div><b>15k+</b><span>Vehicles cleaned</span></div>
+      <div><b>30-120</b><span>Minute services</span></div>
+    </div>
+    <div class="trust">
+      <div><i>01</i><span><b>Water Efficient</b><small>Smart wash process</small></span></div>
+      <div><i>02</i><span><b>Verified Team</b><small>Trained technicians</small></span></div>
+      <div><i>03</i><span><b>Doorstep Visit</b><small>We come to you</small></span></div>
+      <div><i>04</i><span><b>Safe Booking</b><small>No hidden charges</small></span></div>
+    </div>
+    <div class="hero-buttons">
+      <button class="btn orange big" data-scroll="#booking">Book Service Now</button>
+      <button class="btn white big" data-scroll="#services">View Services</button>
+    </div>
+  </div>
+
+  <div class="hero-image">
+    <img src="/assets/hero-car-care.jpg" alt="WashGo technician cleaning a car at doorstep">
+  </div>
+
+  <aside class="booking" id="booking" aria-label="Quick booking form">
+    <div class="booking-title"><h2>Quick Booking</h2><span>Instant in 2 min</span></div>
+    <button type="button" class="btn white small" id="bookLastBookingBtn" style="margin-bottom:15px;display:none;">Book Last Booking</button>
+    <form id="bookingForm">
+      <div id="step1-content">
+        <label>Select Vehicle Type</label>
+        <div class="vehicles" id="vehicleButtons">
+          <button type="button" class="vehicle active" data-v="Car" aria-label="Car vehicle"><span>Car</span></button>
+          <button type="button" class="vehicle" data-v="Bike" aria-label="Bike vehicle"><span>Bike</span></button>
+          <button type="button" class="vehicle" data-v="SUV" aria-label="SUV vehicle"><span>SUV</span></button>
+          <button type="button" class="vehicle" data-v="Other" aria-label="Other vehicle"><span>Other</span></button>
+        </div>
+        <label for="service">Select Service</label>
+        <select id="service" required></select>
+        <div id="addOnsContainer" class="add-ons-container"></div>
+        <div class="pickup-line"><span>Need pickup and drop?</span><label class="switch"><input type="checkbox" id="pickup"><span></span></label><b>+Rs 99</b></div>
+        <div class="total"><span>Estimated total <small id="totalDuration"></small></span><strong id="total">Rs 399</strong></div>
+      </div>
+
+      <div id="step2-content">
+        <div><label for="date">Preferred Date</label><input id="date" type="date" required></div>
+        <div><label for="time">Preferred Time</label><input type="hidden" id="time" required></div>
+        <div id="timeSlots" class="time-slots-grid"></div>
+      </div>
+
+      <div id="step3-content">
+        <div><label for="customerName">Your Name</label><input id="customerName" required placeholder="Full name"></div>
+        <div><label for="phone">Mobile Number</label><input id="phone" required inputmode="tel" placeholder="+91 98765 43210"></div>
+        <div><label for="email">Email (optional)</label><input id="email" type="email" placeholder="you@example.com"></div>
+        <div>
+          <label for="location">Service Location</label>
+          <input id="location" list="savedAddresses" required value="Ajra Gargoti Road, Ajra" placeholder="House / street / area">
+          <datalist id="savedAddresses"></datalist>
+          <button type="button" class="link-btn" id="useCurrentLocation">Use current location</button>
+          <div class="field-hint">Pick a saved address or type the full service address.</div>
+          <div id="locationSummary" class="field-hint"></div>
+          <div id="locationFeedback" class="feedback-message"></div>
+        </div>
+        <div><label for="payment">Payment</label><select id="payment"><option>Cash on Service</option><option>Online</option></select></div>
+        <label for="notes">Notes (optional)</label><textarea id="notes" rows="2" placeholder="Gate details, preferred instructions..."></textarea>
+      </div>
+      <small class="secure">Secure booking. No hidden charges.</small>
+    </form>
+  </aside>
+</div>
+</section>
+
+<section class="features container" aria-label="Why customers choose WashGo">
+  <div><b>01</b><span><strong>Live Tracking</strong><small>Follow every service update</small></span></div>
+  <div><b>02</b><span><strong>Clear Pricing</strong><small>Total shown before booking</small></span></div>
+  <div><b>03</b><span><strong>Fast Support</strong><small>WhatsApp help when needed</small></span></div>
+  <div><b>04</b><span><strong>Online or Cash</strong><small>Choose what works for you</small></span></div>
+  <div><b>05</b><span><strong>Trusted Quality</strong><small>Detail-focused technicians</small></span></div>
+</section>
+
+<section class="services container" id="services">
+  <div class="section-head"><h2>Popular Services</h2><a href="#booking">View All Services</a></div>
+  <div class="service-grid" id="serviceCards"></div>
+</section>
+
+<section class="how" id="how">
+  <div class="container how-grid">
+    <div><span class="eyebrow">How it works</span><h2>Professional care, without leaving home.</h2><p>Choose a package, pick a convenient slot and our verified technician arrives with the right tools.</p></div>
+    <div class="steps">
+      <div><b>01</b><span><strong>Choose a service</strong><small>Select your vehicle and care package.</small></span></div>
+      <div><b>02</b><span><strong>Pick a time</strong><small>Choose the date, time and address.</small></span></div>
+      <div><b>03</b><span><strong>Track and relax</strong><small>Get updates while the work gets done.</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="home-band" id="offers">
+  <div class="container split-band">
+    <div><span class="eyebrow">Offers</span><h2>Seasonal doorstep-care pricing.</h2><p>Get transparent offers on washes, add-ons and detail packages. Your final price is always confirmed before booking.</p></div>
+    <a class="btn orange" href="#booking">Check Price</a>
+  </div>
+</section>
+
+<section class="home-band alt" id="membership">
+  <div class="container split-band">
+    <div><span class="eyebrow">Membership</span><h2>Built for regular vehicle care.</h2><p>Recurring washes, priority slots and member-only pricing can be managed from your customer account.</p></div>
+    <button class="btn white" data-scroll="#booking">Start Booking</button>
+  </div>
+</section>
+
+<section class="simple container" id="about">
+  <h2>About WashGo</h2>
+  <p>WashGo provides convenient, water-efficient car and bike care at your doorstep with trained technicians, transparent pricing and support you can reach quickly.</p>
+</section>
+</main>
+
+<div class="modal-bg" id="successModal"><div class="modal"><button class="x" id="closeSuccess" aria-label="Close">&times;</button><div class="success">OK</div><h2>Booking confirmed!</h2><p id="successText"></p><div class="modal-actions"><a class="btn orange" id="trackLink">Track Booking</a><button class="btn white" id="newBooking">New Booking</button></div></div></div>
+<div class="modal-bg" id="serviceModal"><div class="modal"></div></div>
+<div class="modal-bg" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="modal"><button class="x" id="closeAuth" aria-label="Close">&times;</button><h2 id="authTitle">Sign In</h2>
+    <div id="authForms">
+      <form id="loginFormSimple">
+        <label>Email</label>
+        <input id="loginEmailSimple" type="email" required>
+        <label>Password</label>
+        <input id="loginPasswordSimple" type="password" required>
+        <button class="link-btn" type="button" id="showForgot">Forgot password?</button><div style="display:flex;gap:8px;margin-top:12px"><button class="btn orange" id="loginBtnSimple">Sign In</button><button class="btn white" type="button" id="showRegister">Register</button></div>
+      </form>
+      <form id="registerForm" style="display:none">
+        <label>Name</label><input id="regName" required>
+        <label>Email</label><input id="regEmail" type="email" required>
+        <label>Phone</label><input id="regPhone" required>
+        <label>Password</label><input id="regPassword" type="password" required>
+        <small>Password: 8+ characters, with upper-case, lower-case and a number.</small><div style="display:flex;gap:8px;margin-top:12px"><button class="btn orange" id="regBtn">Create account</button><button class="btn white" type="button" id="showLogin">Back to sign in</button></div>
+      </form>
+      <form id="forgotForm" style="display:none"><label>Email</label><input id="forgotEmail" type="email" required><p class="muted">We will send a secure reset link if this account exists.</p><button class="btn orange">Send reset link</button><button class="link-btn" type="button" id="backToLogin">Back to sign in</button></form>
+      <form id="resetForm" style="display:none"><label>New password</label><input id="resetPassword" type="password" required><button class="btn orange">Reset password</button></form>
+      <p id="authError" class="form-message" role="alert"></p>
+    </div>
+  </div></div>
+
+<div class="modal-bg" id="myBookingsModal"><div class="modal"><button class="x" id="closeMyBookings" aria-label="Close">&times;</button><h2>My Bookings</h2><div id="myBookingsList"></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="profileModal" role="dialog" aria-modal="true"><div class="modal"><button class="x" id="closeProfile" aria-label="Close">&times;</button><h2>Your Profile</h2><form id="profileForm"><label>Name</label><input id="profileName" required><label>Mobile number</label><input id="profilePhone" required inputmode="tel"><div class="profile-collection"><label>Saved addresses</label><div class="profile-add-row"><input id="newAddressInput" placeholder="Add a new address"><button type="button" class="btn white" id="addAddressBtn">Add</button></div><div id="savedAddressList" class="chip-list"></div></div><div class="profile-collection"><label>Saved vehicles</label><div class="profile-add-row"><input id="newVehicleInput" placeholder="Add a new vehicle"> <button type="button" class="btn white" id="addVehicleBtn">Add</button></div><div id="savedVehicleList" class="chip-list"></div></div><textarea id="profileAddresses" rows="4" hidden></textarea><textarea id="profileVehicles" rows="3" hidden></textarea><button class="btn orange">Save profile</button></form></div></div>
+<a class="support-fab" href="https://wa.me/919876543210" target="_blank" rel="noopener" aria-label="Chat with WashGo on WhatsApp">Support</a>
+<footer><div class="container"><b>WashGo</b><span>Doorstep Car & Bike Care</span><span class="push">&copy; 2026 WashGo</span></div></footer>
+<script src="/app.js"></script>
+</body>
+</html>

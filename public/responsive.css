@@ -1,0 +1,475 @@
+/* ============================================================
+   WashGo — Responsive Layer
+   Mobile-first breakpoints covering phones, tablets, laptops,
+   desktops and large screens. Applies to customer app and admin.
+   ============================================================ */
+
+:root { --gap: 16px; --ease: cubic-bezier(.4, 0, .2, 1) }
+
+/* Small base container padding for narrow viewports */
+.container { padding: 0 18px }
+
+/* ---------- Reusable component styles (kept here for cohesion) ---------- */
+
+.hamb { display: none }
+
+/* Add-ons container */
+.add-ons-container {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px dashed var(--line, #e8e8e8);
+}
+.add-ons-container .add-ons-title {
+  font-size: 10px;
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: var(--ink, #141820);
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.addon-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+.addon-checkbox-label:hover { color: var(--orange, #f56b05) }
+
+/* Field hints & feedback */
+.field-hint { display: block; margin-top: 6px; font-size: 10px; color: #777; line-height: 1.4 }
+.feedback-message { font-size: 11px; margin-top: 4px; padding-left: 2px; min-height: 14px }
+.feedback-message.success { color: var(--green, #2e9e61) }
+.feedback-message.error   { color: var(--red, #c52d21) }
+.feedback-message.warning { color: var(--orange, #f56b05) }
+
+/* Wizard */
+.wizard-form { display: flex; flex-direction: column }
+.wizard-step { display: none; flex-direction: column; gap: 14px }
+.wizard-step.active { display: flex }
+.wizard-progress {
+  position: relative;
+  height: 7px;
+  background: var(--line, #e8e8e8);
+  border-radius: 4px;
+  margin: 18px 0 20px;
+}
+.wizard-progress:before { content: "Service"; position: absolute; left: 0; top: -17px; font-size: 9px; font-weight: 800; color: var(--orange) }
+.wizard-progress:after  { content: "Details"; position: absolute; right: 0; top: -17px; font-size: 9px; font-weight: 800; color: #777 }
+.wizard-progress-bar { height: 100%; width: 0%; background: var(--orange); border-radius: 4px; transition: width .3s var(--ease) }
+.wizard-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line, #e8e8e8);
+  padding-top: 16px;
+}
+.wizard-nav .btn { min-height: 42px; padding: 10px 16px }
+.wizard-nav button[type="submit"] { margin-left: auto; width: 100% }
+
+/* Time slots */
+#timeSlots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+.time-slot {
+  background: #fff;
+  border: 1px solid var(--line, #e8e8e8);
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all .2s var(--ease);
+  font-size: 14px;
+  min-height: 44px;
+  font-weight: 800;
+}
+.time-slot:hover:not(:disabled) {
+  border-color: var(--orange);
+  color: var(--orange);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245,107,5,.12);
+}
+.time-slot.selected {
+  background: var(--orange);
+  color: #fff;
+  border-color: var(--orange);
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(245,107,5,.3);
+}
+.time-slot.disabled {
+  background: #f0f0f0;
+  color: #aaa;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+
+.spinner-small {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(245,107,5,.2);
+  border-top-color: var(--orange);
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  animation: spin .7s linear infinite;
+  vertical-align: middle;
+}
+
+/* Responsive service grid */
+.service-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px }
+
+/* Footer */
+footer .container { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+
+/* Account menu & customer widgets */
+.account-menu { position: relative }
+.account-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 180px;
+  background: #fff;
+  border: 1px solid var(--line, #e8e8e8);
+  border-radius: 12px;
+  padding: 10px;
+  box-shadow: 0 12px 28px rgba(20,24,32,.16);
+  z-index: 40;
+  animation: dropdown .18s var(--ease);
+}
+@keyframes dropdown { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+.account-panel strong { display: block; padding: 6px 8px; font-size: 12px; overflow: hidden; text-overflow: ellipsis }
+.account-panel button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 9px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font: 600 12px inherit;
+  transition: background var(--ease) .15s, color var(--ease) .15s;
+}
+.account-panel button:hover { background: var(--soft, #fff5ed); color: var(--orange) }
+
+.link-btn {
+  border: 0;
+  background: none;
+  color: var(--orange);
+  font: 700 11px inherit;
+  cursor: pointer;
+  padding: 8px 0;
+}
+.form-message { color: #c52d21; font-size: 11px; min-height: 16px; text-align: left }
+.modal form { text-align: left }
+.modal form label { display: block; font-size: 11px; font-weight: 700; margin: 12px 0 6px }
+.modal form input, .modal form textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font: inherit;
+}
+.modal form button[type=submit] { margin-top: 14px }
+
+.booking-card { text-align: left; border: 1px solid var(--line, #e8e8e8); border-radius: 12px; padding: 13px; margin: 10px 0 }
+.booking-card h3 { font-size: 13px; margin: 0 0 5px }
+.booking-card p { margin: 4px 0; font-size: 11px }
+.booking-card-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px }
+.booking-card-actions button, .booking-card-actions a {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  padding: 7px 9px;
+  font: 700 10px inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.booking-card-actions button:hover, .booking-card-actions a:hover { border-color: var(--orange); color: var(--orange) }
+
+.support-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  background: #25d366;
+  color: #fff;
+  border-radius: 24px;
+  padding: 12px 15px;
+  text-decoration: none;
+  font: 800 12px inherit;
+  box-shadow: 0 6px 20px rgba(37,211,102,.35);
+  z-index: 45;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+}
+.support-fab:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,211,102,.5) }
+
+.modal-bg:focus { outline: none }
+
+/* ============================================================
+   BREAKPOINTS — Mobile first (largest last)
+   ============================================================ */
+
+/* ---------- Small phones (<= 360px) ---------- */
+@media (max-width: 360px) {
+  .container { padding: 0 10px }
+  .brand { gap: 8px }
+  .brand-car { width: 36px; height: 36px; font-size: 11px }
+  .brand b { font-size: 18px }
+  .brand small { display: none }
+  .nav-right { gap: 6px }
+  .nav-right #signinBtn, .account-menu #accountToggle { padding: 8px 9px }
+
+  .hero h1 { font-size: 30px; letter-spacing: -1px; line-height: 1.08; margin-top: 18px }
+  .hero-lead { font-size: 12px }
+  .hero-metrics { grid-template-columns: 1fr; gap: 7px }
+  .hero-metrics div { padding: 10px 12px }
+  .hero-metrics b { font-size: 17px }
+  .trust { grid-template-columns: 1fr; gap: 8px }
+  .hero-buttons { gap: 8px }
+  .hero-image { height: 200px; border-radius: 14px }
+
+  .booking { padding: 14px; border-radius: 14px }
+  .booking-title { flex-direction: column; align-items: flex-start; gap: 4px }
+  .booking-title h2 { font-size: 17px }
+  .vehicles { grid-template-columns: repeat(2, 1fr) }
+  .vehicle { height: 50px; border-bottom: 1px solid #eee }
+  .vehicle:nth-child(2n) { border-right: 0 }
+  #timeSlots { grid-template-columns: 1fr }
+
+  .features, .service-grid { grid-template-columns: 1fr }
+  .section-head { flex-direction: column; align-items: flex-start; gap: 6px }
+
+  .how h2, .split-band h2 { font-size: 26px }
+  .split-band { flex-direction: column; align-items: flex-start }
+  .modal { padding: 20px 16px; border-radius: 14px }
+  .modal-actions { grid-template-columns: 1fr }
+  .track-card { padding: 18px; border-radius: 14px }
+
+  .support-fab { right: 12px; bottom: 12px; padding: 11px 13px; font-size: 11px }
+  footer .container { flex-direction: column; align-items: flex-start; gap: 6px }
+  .push { margin-left: 0 }
+}
+
+/* ---------- Phones (<= 600px) ---------- */
+@media (max-width: 600px) {
+  .container { width: 100%; padding: 0 14px }
+  .brand { gap: 8px }
+  .brand-car { width: 36px; height: 36px; font-size: 11px }
+  .brand b { font-size: 20px }
+  .brand small { display: none }
+
+  .hero { padding: 18px 0 26px }
+  .hero h1 { font-size: 34px; line-height: 1.08; letter-spacing: -1px; margin-top: 18px }
+  .hero-lead { font-size: 13px; line-height: 1.55 }
+  .eyebrow { font-size: 9px; padding: 7px 10px }
+  .hero-metrics { grid-template-columns: 1fr 1fr 1fr; gap: 7px }
+  .hero-metrics div { padding: 10px 8px }
+  .hero-metrics b { font-size: 16px }
+  .hero-metrics span { font-size: 8px }
+  .trust { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px }
+  .trust > div { padding: 10px }
+  .trust i { width: 32px; height: 32px; font-size: 10px }
+  .hero-buttons { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 18px }
+  .hero-buttons .btn { width: 100%; min-height: 46px }
+  .hero-image { height: 220px; border-radius: 16px }
+
+  .booking { padding: 15px; border-radius: 16px }
+  .booking-title { align-items: flex-start; gap: 8px }
+  .booking-title h2 { font-size: 18px }
+  .booking-title span { white-space: nowrap }
+  .field-grid { grid-template-columns: 1fr }
+  #timeSlots { grid-template-columns: 1fr 1fr }
+  .wizard-nav { flex-direction: column; gap: 8px }
+  .wizard-nav .btn { flex: 1; width: 100%; min-height: 44px; padding: 10px }
+  .wizard-nav button[type=submit] { margin-left: 0 }
+  .vehicles { grid-template-columns: repeat(2, 1fr) }
+
+  .features, .service-grid { grid-template-columns: 1fr; gap: 12px }
+  .features > div { min-height: 78px }
+  .service-info { min-height: 0 }
+  .service-actions { flex-direction: column }
+
+  .section-head { align-items: flex-start; flex-direction: column; gap: 6px }
+  .how { padding: 42px 0 }
+  .how h2, .split-band h2 { font-size: 28px; letter-spacing: -.5px }
+  .home-band { padding: 36px 0 }
+  .split-band { flex-direction: column; align-items: flex-start; gap: 16px }
+
+  .tracking { padding: 30px 0 }
+  .track-card { padding: 20px }
+  .track-info { grid-template-columns: 1fr; gap: 10px }
+  .modal { max-height: 90vh; overflow: auto; padding: 22px 18px }
+
+  .account-panel { right: -4px; width: min(220px, calc(100vw - 24px)) }
+  .support-fab { right: 12px; bottom: 12px; padding: 11px 13px }
+  footer .container { flex-direction: column; align-items: flex-start; gap: 6px }
+  .push { margin-left: 0 }
+}
+
+/* ---------- Large phones / Small tablets (<= 768px) ---------- */
+@media (max-width: 768px) {
+  .service-grid { grid-template-columns: repeat(2, 1fr) }
+  .features { grid-template-columns: repeat(2, 1fr) }
+  .track-info { grid-template-columns: repeat(2, 1fr) }
+}
+
+/* ---------- Tablets (<= 950px) ---------- */
+@media (max-width: 950px) {
+  .header { height: auto; min-height: 68px }
+  .nav { position: relative; gap: 10px; min-height: 68px }
+  .hamb {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--line, #e8e8e8);
+    border-radius: 10px;
+    margin-left: auto;
+    background: #fff;
+  }
+  .nav nav {
+    top: 68px;
+    border-top: 1px solid #eee;
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    gap: 0;
+    padding: 8px 20px;
+    box-shadow: 0 8px 24px rgba(20,24,32,.12);
+    z-index: 29;
+  }
+  .nav nav.open { display: flex; animation: dropdown .22s var(--ease) }
+  .nav nav a { padding: 13px; border: 0; border-bottom: 1px solid #f5f5f5 }
+  .nav nav a:last-child { border-bottom: 0 }
+
+  .nav-right { display: flex !important; margin-left: 0; gap: 6px }
+  .nav-right .phone, .nav-right .admin-link, .nav-right .btn.orange { display: none !important }
+  .nav-right #signinBtn, .account-menu #accountToggle {
+    display: inline-flex !important;
+    min-height: 40px;
+    padding: 9px 12px;
+    font-size: 11px;
+  }
+
+  .hero { padding: 18px 0 26px }
+  .hero-layout { display: flex; flex-direction: column; gap: 18px }
+  .hero-content { order: 1; padding: 6px 0 0 }
+  .hero h1 { font-size: 39px; letter-spacing: -1px; margin: 18px 0 12px }
+  .hero-lead br { display: none }
+  .hero-image { order: 2; height: 300px }
+  .booking {
+    order: 3;
+    position: relative;
+    top: auto;
+    max-height: none;
+    width: 100%;
+    border-radius: 18px;
+  }
+
+  .features { grid-template-columns: repeat(2, 1fr) }
+  .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .how-grid { grid-template-columns: 1fr; gap: 25px }
+  .split-band { align-items: flex-start; flex-direction: column }
+}
+
+/* ---------- Small laptops (<= 1024px) ---------- */
+@media (max-width: 1024px) {
+  .hero h1 { font-size: 46px }
+  .how h2 { font-size: 34px }
+}
+
+/* ---------- Laptops (<= 1180px) ---------- */
+@media (max-width: 1180px) {
+  .hero-layout { grid-template-columns: minmax(0, 1fr) 400px; gap: 24px }
+  .hero h1 { font-size: 44px }
+  .booking { top: 88px }
+}
+
+/* ---------- Large desktops (>= 1600px) ---------- */
+@media (min-width: 1600px) {
+  .container { width: min(1500px, calc(100% - 80px)) }
+  .hero h1 { font-size: 56px }
+  .hero-lead { font-size: 16px }
+}
+
+/* ---------- Extra large (>= 1900px) ---------- */
+@media (min-width: 1900px) {
+  .container { width: min(1640px, calc(100% - 96px)) }
+  .hero h1 { font-size: 60px; letter-spacing: -3px }
+  .hero-metrics b { font-size: 24px }
+}
+
+/* ============================================================
+   ADMIN Responsive
+   ============================================================ */
+
+@media (max-width: 1000px) {
+  .sidebar {
+    transform: translateX(-110%);
+    transition: transform .28s var(--ease), opacity .28s var(--ease);
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+  }
+  .mobile-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: #fff;
+    border-bottom: 1px solid var(--line, #e8e8e8);
+    z-index: 25;
+  }
+  .admin-app .admin-main { margin-left: 0 }
+  body.sidebar-open .sidebar { transform: translateX(0); box-shadow: 8px 0 40px rgba(0, 0, 0, .18) }
+  body.sidebar-open::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    z-index: 19;
+  }
+  .sidebar { z-index: 30 }
+}
+
+/* Admin table sort indicator alignment */
+th[data-sort] {
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Modals should fit on small viewports */
+.modal { max-width: 92vw }
+
+@media (max-width: 900px) {
+  .nav-right { display: flex !important; margin-left: auto }
+  .nav-right .phone,
+  .nav-right .admin-link,
+  .nav-right .btn.orange { display: none !important }
+  .nav-right #signinBtn { display: inline-flex !important; padding: 9px 12px }
+  .account-menu { display: block !important }
+  .account-menu #accountToggle { display: inline-flex !important; padding: 9px 12px }
+}
+
+@media (max-width: 380px) {
+  .stats { grid-template-columns: 1fr !important }
+  .mini-book { grid-template-columns: 1fr }
+  .chart-area { gap: 5px }
+}

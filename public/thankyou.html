@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#f56b05" />
+  <title>Thank you — WashGo</title>
+  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/responsive.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff 0%, var(--bg-soft) 100%);
+    }
+    .ty-hero {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 40px 20px;
+    }
+    .ty-card {
+      max-width: 760px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--r-xl);
+      box-shadow: var(--shadow-lg);
+      text-align: left;
+      animation: pop .25s var(--ease);
+    }
+    .ty-success-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #e7f7ee;
+      color: #22834e;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      font-weight: 800;
+      margin: 0 auto 18px;
+      box-shadow: 0 0 0 8px rgba(34, 131, 78, .12);
+    }
+    .ty-title {
+      font-size: 28px;
+      margin: 0 0 6px;
+      letter-spacing: -1px;
+      text-align: center;
+    }
+    .ty-lead {
+      color: var(--muted);
+      margin: 0 0 22px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .ty-details {
+      display: grid;
+      gap: 10px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 18px 20px;
+      margin: 20px 0;
+    }
+    .ty-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .ty-row small {
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      font-size: 10px;
+    }
+    .ty-row strong { color: var(--ink); font-size: 13px; }
+    .ty-big {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .ty-help {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .ty-help a { color: var(--orange); text-decoration: none; font-weight: 700 }
+    .ty-help a:hover { text-decoration: underline }
+    .ty-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .ty-actions .btn { min-width: 140px }
+    .muted { color: #666 }
+
+    @media (max-width: 600px) {
+      .ty-hero { padding: 24px 14px }
+      .ty-card { padding: 22px; border-radius: 16px }
+      .ty-title { font-size: 22px }
+      .ty-lead { font-size: 13px }
+      .ty-row { flex-direction: column; align-items: flex-start; gap: 4px }
+      .ty-actions .btn { width: 100%; min-width: 0 }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="/">
+        <span class="brand-car" aria-hidden="true">WG</span>
+        <span><b>WashGo<sup>*</sup></b><small>Doorstep Car Care</small></span>
+      </a>
+      <a class="btn orange small" href="/">Back to home</a>
+    </div>
+  </header>
+
+  <main class="ty-hero">
+    <div class="ty-card">
+      <div class="ty-success-badge" aria-hidden="true">✓</div>
+      <h1 class="ty-title">Thank you!</h1>
+      <p class="ty-lead">Your payment was successful. Here are your booking details.</p>
+      <div id="booking" class="ty-details"></div>
+      <p class="ty-help">Need help? Contact us at <a id="bizphone" href="tel:">—</a></p>
+      <div class="ty-actions">
+        <a class="btn white" href="/">Back to home</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      function q(name) {
+        return new URLSearchParams(location.search).get(name);
+      }
+      const id = q('id');
+      const token = q('token');
+      const phoneEl = document.getElementById('bizphone');
+
+      fetch('/api/settings')
+        .then(r => r.json())
+        .then(s => {
+          const phone = s.phone || '';
+          phoneEl.textContent = phone;
+          if (phone) phoneEl.href = 'tel:' + phone.replace(/\s+/g, '');
+        })
+        .catch(() => {});
+
+      if (!id || !token) {
+        document.getElementById('booking').innerHTML =
+          '<p class="muted" style="text-align:center;grid-column:1/-1">No booking information provided.</p>';
+        return;
+      }
+
+      fetch(`/api/bookings/public/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`)
+        .then(r => { if (!r.ok) throw new Error('Not found'); return r.json(); })
+        .then(data => {
+          const b = data.booking;
+          const rows = [
+            ['Booking', escapeHtml(b.id)],
+            ['Service', escapeHtml(b.serviceName)],
+            ['When', `${escapeHtml(b.preferredDate)} ${escapeHtml(b.preferredTime)}`],
+            ['Location', escapeHtml(b.location)],
+            ['Amount paid', `₹${(Number(b.price) || 0).toFixed(2)}`],
+            ['Payment status', escapeHtml(b.paymentStatus)],
+          ];
+          const html = rows.map(([k, v]) =>
+            `<div class="ty-row"><small>${escapeHtml(k)}</small><strong>${v}</strong></div>`
+          ).join('');
+          const el = document.getElementById('booking');
+          el.innerHTML = html;
+          const trackBtn = document.createElement('a');
+          trackBtn.className = 'btn orange';
+          trackBtn.href = `/track.html?id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}`;
+          trackBtn.textContent = 'Track your booking';
+          document.querySelector('.ty-actions').appendChild(trackBtn);
+        })
+        .catch(() => {
+          document.getElementById('booking').innerHTML =
+            '<p class="muted" style="text-align:center;grid-column:1/-1">Unable to retrieve booking details.</p>';
+        });
+
+      function escapeHtml(s) {
+        if (!s) return '';
+        return String(s)
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"')
+          .replace(/'/g, '&#39;');
+      }
+    })();
+  </script>
+</body>
+</html>

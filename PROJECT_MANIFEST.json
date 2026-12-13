@@ -1,0 +1,23 @@
+{
+  "project": "WashGo Full Stack",
+  "generated": "2026-08-13",
+  "frontend": "responsive vanilla HTML/CSS/JS",
+  "backend": "Node.js + Express",
+  "auth": "JWT + bcryptjs",
+  "storage": "persistent JSON datastore",
+  "notifications": [
+    "in-app",
+    "booking tracking timeline",
+    "optional SMTP email",
+    "browser permission hook"
+  ],
+  "admin": [
+    "dashboard",
+    "bookings",
+    "technicians",
+    "services",
+    "notifications",
+    "settings",
+    "CSV export"
+  ]
+}

@@ -1,0 +1,163 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Track WashGo Booking</title><link rel="stylesheet" href="/app.css"><link rel="stylesheet" href="/responsive.css"></head>
+<body class="track-page"><header class="header"><div class="container nav"><a class="brand" href="/"><span class="brand-car" aria-hidden="true">WG</span><span><b>WashGo</b><small>Doorstep Car Care</small></span></a><a class="btn orange" href="/">Book Again</a></div></header>
+<main class="container tracking">
+  <div class="track-card">
+    <span class="eyebrow">LIVE BOOKING TRACKING</span>
+    <h1 id="trackTitle">Loading booking…</h1>
+    <div id="trackBody"></div>
+    <div id="timeline" class="timeline"></div>
+
+    <!-- Rating Section -->
+    <div id="ratingSection" style="display: none; margin-top: 30px; padding: 25px; border: 1px solid #eee; border-radius: 15px; background: #fff; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+        <h2 style="font-size: 20px; margin-bottom: 10px; color: var(--ink);">How was your WashGo experience?</h2>
+        <p style="color: #666; font-size: 13px; margin-bottom: 20px;">We'd love to hear your feedback to help us improve.</p>
+        <div class="star-rating" id="starRating">
+            <span data-value="1">★</span><span data-value="2">★</span><span data-value="3">★</span><span data-value="4">★</span><span data-value="5">★</span>
+        </div>
+        <textarea id="ratingComment" placeholder="Any comments or suggestions? (Optional)" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-top: 20px; font-size: 13px; resize: vertical;"></textarea>
+        <button id="submitRatingBtn" style="background: var(--orange); color: #fff; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px; transition: background 0.2s;">Submit Rating</button>
+        <div id="ratingMessage" style="margin-top: 15px; font-size: 12px;"></div>
+    </div>
+
+    <!-- Already Rated Section -->
+    <div id="alreadyRatedSection" style="display: none; margin-top: 30px; padding: 25px; border: 1px solid #eee; border-radius: 15px; background: #fff; box-shadow: 0 5px 20px rgba(0,0,0,0.05);">
+        <h2 style="font-size: 20px; margin-bottom: 10px; color: var(--ink);">Thank you for your feedback!</h2>
+        <p style="color: #666; font-size: 13px; margin-bottom: 10px;">You rated this service: <span id="displayRatingStars" style="color: var(--orange); font-size: 18px;"></span></p>
+        <p id="displayRatingComment" style="font-style: italic; color: #444;"></p>
+    </div>
+
+  </div>
+</main>
+<script>
+const qs=new URLSearchParams(location.search),id=qs.get("id"),token=qs.get("token");
+const body=document.querySelector("#trackBody"),timeline=document.querySelector("#timeline"),title=document.querySelector("#trackTitle");
+const ratingSection = document.querySelector("#ratingSection");
+const alreadyRatedSection = document.querySelector("#alreadyRatedSection");
+const starRatingContainer = document.querySelector("#starRating");
+const ratingCommentInput = document.querySelector("#ratingComment");
+const submitRatingBtn = document.querySelector("#submitRatingBtn");
+const ratingMessage = document.querySelector("#ratingMessage");
+const displayRatingStars = document.querySelector("#displayRatingStars");
+const displayRatingComment = document.querySelector("#displayRatingComment");
+
+let selectedRating = 0;
+
+// Inline CSS for star rating for simplicity on this page
+const style = document.createElement('style');
+style.innerHTML = `
+  .star-rating {
+      display: inline-block;
+      font-size: 30px;
+      color: #ccc; /* Default star color */
+      cursor: pointer;
+  }
+  .star-rating span {
+      transition: color 0.2s, transform 0.1s;
+      display: inline-block; /* For transform to work */
+  }
+  .star-rating span.active,
+  .star-rating span:hover,
+  .star-rating span:hover ~ span {
+      color: var(--orange); /* Active/hover star color */
+  }
+  .star-rating span:hover {
+      transform: scale(1.1); /* Slight animation on hover */
+  }
+`;
+document.head.appendChild(style);
+
+// Star rating interaction
+starRatingContainer.addEventListener('mouseover', (e) => {
+    const value = e.target.dataset.value;
+    if (value) {
+        [...starRatingContainer.children].forEach(star => {
+            star.classList.toggle('active', star.dataset.value <= value);
+        });
+    }
+});
+
+starRatingContainer.addEventListener('mouseout', () => {
+    [...starRatingContainer.children].forEach(star => {
+        star.classList.toggle('active', star.dataset.value <= selectedRating);
+    });
+});
+
+starRatingContainer.addEventListener('click', (e) => {
+    const value = e.target.dataset.value;
+    if (value) {
+        selectedRating = parseInt(value);
+        [...starRatingContainer.children].forEach(star => {
+            star.classList.toggle('active', star.dataset.value <= selectedRating);
+        });
+    }
+});
+
+submitRatingBtn.addEventListener('click', async () => {
+    if (selectedRating === 0) {
+        ratingMessage.style.color = 'red';
+        ratingMessage.textContent = 'Please select a star rating.';
+        return;
+    }
+    submitRatingBtn.disabled = true;
+    submitRatingBtn.textContent = 'Submitting...';
+    ratingMessage.textContent = '';
+
+    try {
+        const response = await fetch(`/api/bookings/${id}/rate`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                rating: selectedRating,
+                comment: ratingCommentInput.value,
+                publicToken: token // Pass public token for authorization
+            })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to submit rating.');
+
+        ratingMessage.style.color = 'green';
+        ratingMessage.textContent = 'Thank you for your rating!';
+        ratingSection.style.display = 'none'; // Hide form
+        load(); // Reload to show the "already rated" section
+
+    } catch (error) {
+        ratingMessage.style.color = 'red';
+        ratingMessage.textContent = error.message;
+    } finally {
+        submitRatingBtn.disabled = false;
+        submitRatingBtn.textContent = 'Submit Rating';
+    }
+});
+
+async function load(){
+  if(!id||!token){title.textContent="Invalid tracking link";return}
+  try{
+    const r=await fetch(`/api/bookings/public/${encodeURIComponent(id)}?token=${encodeURIComponent(token)}`);
+    const d=await r.json(); if(!r.ok) throw new Error(d.error);
+    const b=d.booking; title.textContent=`Booking ${b.id}`;
+    body.innerHTML=`
+    <div class="track-status"><span class="status-dot ${b.status}"></span><strong>${b.status.replaceAll("_"," ").toUpperCase()}</strong></div>
+    <div class="track-info"><div><small>Customer</small><b>${b.customerName}</b></div><div><small>Service</small><b>${b.serviceName}</b></div><div><small>Vehicle</small><b>${b.vehicleType}</b></div><div><small>Date & Time</small><b>${b.preferredDate} · ${b.preferredTime}</b></div><div><small>Technician</small><b>${b.technicianName||"Being assigned"}</b></div><div><small>Total</small><b>₹${b.price}</b></div></div>`;
+    timeline.innerHTML=d.events.length?d.events.map(e=>`<div class="event"><i></i><span><b>${e.title}</b><small>${e.message}</small><time>${new Date(e.createdAt).toLocaleString("en-IN")}</time></span></div>`).join(""):"<p class='muted'>No updates yet. We will notify you when your booking changes.</p>";
+
+    // Handle rating section display
+    if (b.status === 'completed') {
+        if (b.rating) {
+            // Already rated
+            ratingSection.style.display = 'none';
+            alreadyRatedSection.style.display = 'block';
+            displayRatingStars.innerHTML = '★'.repeat(b.rating) + '☆'.repeat(5 - b.rating);
+            displayRatingComment.textContent = b.ratingComment ? `"${b.ratingComment}"` : 'No comment provided.';
+        } else {
+            // Completed but not yet rated
+            ratingSection.style.display = 'block';
+            alreadyRatedSection.style.display = 'none';
+        }
+    } else {
+        ratingSection.style.display = 'none';
+        alreadyRatedSection.style.display = 'none';
+    }
+  }catch(e){title.textContent=e.message}
+}
+load(); setInterval(load,15000);
+</script></body></html>

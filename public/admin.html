@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f56b05">
+  <title>WashGo Admin</title>
+  <link rel="stylesheet" href="/admin.css">
+  <link rel="stylesheet" href="/responsive.css">
+</head>
+<body>
+<div id="loginView" class="login-view">
+  <div class="login-card">
+    <div class="admin-brand">Car <b>WashGo</b><small>ADMIN CONSOLE</small></div>
+    <h1>Admin sign in</h1>
+    <p>Manage bookings, technicians, services and notifications.</p>
+    <form id="loginForm">
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" value="admin@washgo.local" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" value="Admin@12345" required>
+      <button class="orange" type="submit">Sign In</button>
+      <div id="loginError" class="error" role="alert"></div>
+    </form>
+    <a href="/">&larr; Back to customer website</a>
+  </div>
+</div>
+
+<div id="appView" class="admin-app hidden">
+  <div class="sidebar-overlay" id="sidebarOverlay" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="Admin navigation">
+    <button class="side-close" id="sideClose" aria-label="Close menu">&times;</button>
+    <div class="side-brand">Car <b>WashGo</b><small>ADMIN</small></div>
+    <button class="side-link active" data-page="dashboard">Dashboard</button>
+    <button class="side-link" data-page="bookings">Bookings <em id="pendingBadge">0</em></button>
+    <button class="side-link" data-page="technicians">Technicians</button>
+    <button class="side-link" data-page="services">Services</button>
+    <button class="side-link" data-page="notifications">Notifications</button>
+    <button class="side-link" data-page="settings">Settings</button>
+    <button class="side-link logout" id="logout">Logout</button>
+  </aside>
+
+  <div class="mobile-top">
+    <button id="sideOpen" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    <b>WashGo Admin</b>
+    <span id="mobileUser"></span>
+  </div>
+
+  <main class="admin-main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Dashboard</h1>
+        <p id="pageSub">Overview of your business.</p>
+      </div>
+      <div class="top-actions">
+        <a href="/" target="_blank" rel="noreferrer">Open Website &#8599;</a>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <section id="dashboardPage" class="page">
+      <div class="stats" id="stats" aria-live="polite"></div>
+      <div class="two-panels">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Recent bookings</h2>
+            <button data-page-go="bookings" type="button">View all</button>
+          </div>
+          <div id="recentBookings" aria-live="polite"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Quick actions</h2></div>
+          <div class="quick-actions">
+            <button data-page-go="bookings" type="button">Manage bookings</button>
+            <button data-page-go="technicians" type="button">Assign technicians</button>
+            <button data-page-go="services" type="button">Edit services</button>
+            <button data-page-go="notifications" type="button">View notifications</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel chart-panel">
+        <div id="bookingsChart" class="bookings-chart" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="bookingsPage" class="page hidden">
+      <div class="toolbar">
+        <input id="bookingSearch" placeholder="Search booking, customer, phone..." aria-label="Search bookings">
+        <select id="statusFilter" aria-label="Filter bookings by status">
+          <option value="all">All status</option>
+          <option>pending</option>
+          <option>assigned</option>
+          <option>confirmed</option>
+          <option>in_progress</option>
+          <option>completed</option>
+          <option>cancelled</option>
+        </select>
+        <a class="download" href="/api/admin/export/bookings" id="exportBtn">Export CSV</a>
+      </div>
+      <div class="panel table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="id">Booking</th>
+              <th data-sort="customerName">Customer</th>
+              <th data-sort="serviceName">Service</th>
+              <th data-sort="preferredDate">Schedule</th>
+              <th>Technician</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="paymentStatus">Payment</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bookingRows"></tbody>
+        </table>
+      </div>
+      <div id="bookingsPagination" class="pagination"></div>
+    </section>
+
+    <section id="techniciansPage" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>Technicians</h2><button class="orange small" id="addTech">+ Add technician</button></div>
+        <div id="techList" class="cards-list"></div>
+      </div>
+    </section>
+
+    <section id="servicesPage" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>Services</h2><button class="orange small" id="addService">+ Add service</button></div>
+        <div id="serviceList" class="cards-list"></div>
+      </div>
+    </section>
+
+    <section id="notificationsPage" class="page hidden">
+      <div class="panel">
+        <div class="panel-head"><h2>Notifications</h2></div>
+        <div id="notificationList"></div>
+      </div>
+    </section>
+
+    <section id="settingsPage" class="page hidden">
+      <div class="panel settings-panel">
+        <h2>Business settings</h2>
+        <form id="settingsForm">
+          <label>Business name<input id="setName"></label>
+          <label>Phone<input id="setPhone"></label>
+          <label>Service area<input id="setArea"></label>
+          <label>Pickup and drop fee<input id="setFee" type="number"></label>
+          <button class="orange" type="submit">Save settings</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="drawer" class="drawer-bg" role="dialog" aria-modal="true" aria-label="Booking details"><div class="drawer" id="drawerContent"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="/admin.js"></script>
+</body>
+</html>
